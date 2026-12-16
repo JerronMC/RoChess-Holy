@@ -47,10 +47,18 @@ function banner(h,ms){const o=$('#ov');o.innerHTML=h;o.className='on';o.onclick=
 const IC={Home:'M3 11l9-8 9 8v10H3z',Play:'M7 4l13 8-13 8z',Ranks:'M5 21V10M12 21V3M19 21v-7',Guide:'M4 4h7v16H4zM13 4h7v16h-7z',Shop:'M4 8h16l-1 13H5zM9 8V6a3 3 0 016 0v2',Profile:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-8 16-8 16 0'};
 const ico=d=>`<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const row=(fn,av,t,sub)=>`<button class="row" onclick="${fn}"><i>${av}</i><span>${t}<small>${sub}</small></span></button>`;
-const view=h=>{skin();$('#m').innerHTML=h;$('#nav').innerHTML=me?Object.entries(IC).map(([n,d])=>`<button onclick="go('${n}')"><svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`).join(''):''};
+const tile=(fn,d,t,c)=>`<button class="tile ${c}" onclick="${fn}">${ico(d)}${t}</button>`;
+function party(){for(let i=0;i<60;i++){const p=document.createElement('i');p.className='fx';p.style.left=Math.random()*100+'vw';p.style.top='-10px';p.style.background=`hsl(${Math.random()*360} 90% 60%)`;document.body.append(p);p.animate([{},{transform:`translate(${Math.random()*80-40}px,105vh) rotate(720deg)`}],1200+Math.random()*900).onfinish=()=>p.remove()}}
+const view=h=>{skin();document.body.classList.remove('play');$('#m').innerHTML=h;$('#nav').innerHTML=me?Object.entries(IC).map(([n,d])=>`<button id="t${n}" onclick="go('${n}')"><svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`).join(''):''};
 const title='<h1>Ro<b>Chess</b></h1>',warn='<p><small>RoChess is an independent fan project inspired by online chess sites. It is not Chess.com, and is not affiliated with or endorsed by Chess.com. Contributors: Jerron, Claude.</small></p>';
-function go(n){if(G&&!G.over&&G.mode!='local'&&G.mode!='puzzle'&&n!='Play'&&G.s.b){return show()}if(!U())return auth();const u=U();
-if(n=='Home')view(`${title}<div class="stats"><div><small>Rating</small><b>${u.elo}</b></div><div><small>RoCoins</small><b>${u.c||0}</b></div><div><small>Won / Lost / Drawn</small><b>${u.w}/${u.l}/${u.d}</b></div></div><button class="go big" onclick="go('Play')">Play</button>${row("list('p')",ico(IC.Play),'Puzzles','Solve tactics, earn RoCoins')}${row("list('l')",ico(IC.Guide),'Lessons','Learn by moving the pieces')}${row('tour()',ico(IC.Ranks),'Tournament','Round robin against the bots')}${warn}`);
+let lastTab='Home';
+function glide(n){const b=$('#t'+n);if(!b||!b.offsetWidth)return;const a=$('#t'+lastTab)||b,nav=$('#nav'),p=document.createElement('i');p.className='glass';nav.prepend(p);
+const at=(x,w)=>({left:x+'px',width:w+'px'}),x=a.offsetLeft,y=b.offsetLeft,w=b.offsetWidth,end={...at(y,w),transform:'scale(1)'};Object.assign(p.style,end);b.classList.add('on');
+if(n!=lastTab){p.animate([{...at(x,w),transform:'scale(1)'},{...at(Math.min(x,y),Math.abs(y-x)+w),transform:'scale(1,.72)',offset:.4},{...at(y,w),transform:'scale(.88,1.14)',offset:.75},end],{duration:520,easing:'ease-in-out'});
+$('#m').animate([{opacity:0,transform:`translateX(${y>x?40:-40}px) scale(.96)`,filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1.2)'})}
+lastTab=n}
+function go(n){setTimeout(()=>glide(n),0);if(G&&!G.over&&G.mode!='local'&&G.mode!='puzzle'&&n!='Play'&&G.s.b){return show()}if(!U())return auth();const u=U();
+if(n=='Home')view(`${title}<div class="stats"><div><small>Rating</small><b>${u.elo}</b></div><div><small>RoCoins</small><b>${u.c||0}</b></div><div><small>Won / Lost / Drawn</small><b>${u.w}/${u.l}/${u.d}</b></div></div><button class="go big hero" onclick="go('Play')"><em>♞︎</em>Play chess<small>Bots, friends and online rooms</small></button><div class="grid">${tile("list('p')",IC.Play,'Puzzles','t1')}${tile("list('l')",IC.Guide,'Lessons','t2')}${tile('tour()',IC.Ranks,'Tournament','t3')}${tile("go('Shop')",IC.Shop,'Shop','t4')}</div>${warn}`);
 if(n=='Play'){if(G&&!G.over&&G.mode!='puzzle')return show();view(`<h2>Play</h2>${tcPick()}<button class="go big" onclick="room(1)">Create online room</button><button class="big" onclick="room(0)">Join room</button><h3>Bots</h3>${BOTS.map((b,i)=>row(`newGame('bot',${i})`,b[0],b,'Rating '+(400+i*400))).join('')}<h3>Offline</h3>${row("newGame('local')",ico(IC.Profile),'Pass and play','Two players, one phone')}`)}
 if(n=='Shop')shop();
 if(n=='Ranks')view('<h2>Leaderboard (this device)</h2>'+[...Object.values(DB),{name:'Pip (bot)',elo:400},{name:'Rio (bot)',elo:800},{name:'Vera (bot)',elo:1200},{name:'Magnus Jr (bot)',elo:1600}].sort((a,b)=>b.elo-a.elo).map((x,i)=>`<div class="card">${i+1}. ${esc(x.name)}, ${x.elo}</div>`).join(''));
@@ -66,13 +74,13 @@ let gid=0;
 function newGame(mode,lvl=0,color='w',opp){G={id:++gid,mode,lvl,color,s:start(),sel:-1,over:'',seen:{},arrows:[],note:'',chat:[],cheat:false,opp:opp||(mode=='bot'?{name:['Pip','Rio','Vera','Magnus Jr'][lvl],elo:400+lvl*400}:{name:mode=='local'?'Player 2':'Friend',elo:800})};setClock(G,TC);show();bot()}
 function bar(name,elo,country,c){return`<div class="bar"><i>${esc((name[0]||'?').toUpperCase())}</i><div><b>${esc(name)}</b> ${elo?'['+elo+']':''}<br><small>${esc(country||'')} <em id="x${c}"></em></small></div><time id="c${c}"></time></div>`}
 function show(){const o=G.opp,u=U(),pz=G.mode=='puzzle',on=G.mode=='online';
-view(`<div id="game"><div id="moves"></div>${pz?`<h3>${esc(o.name)}</h3>`:bar(o.name,G.mode=='local'?'':o.elo,o.country,G.color=='w'?'b':'w')}
+view(`<div id="game"><div id="moves"></div>${pz?`<h3>${esc(o.name)}</h3>`:bar(o.name,G.mode=='local'?'':o.elo,[o.country,o.bio].filter(Boolean).join(', '),G.color=='w'?'b':'w')}
 <div id="wrap"><div id="board"></div><svg id="arr" viewBox="0 0 8 8"></svg></div>${pz?'':bar(u.name,u.elo,u.country,G.color)}
 <div class="info"><span id="st"></span> <span id="fb"></span></div>
-${pz?'':`<div class="acts"><button onclick="ask(this)">${ico('M5 21V4h13l-3 4 3 4H5')}<span>Resign</span></button><button onclick="${on?"send({t:'offer'});say('Draw offered')":'offer()'}">${ico('M5 9h14M5 15h14')}<span>Draw</span></button><button id="cb" onclick="panel()">${ico('M4 5h16v11H9l-5 4z')}<span>Chat</span></button><button onclick="${on?'voice()':"note('Voice chat works in online matches.')"}">${ico('M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3')}<span>Voice</span></button></div>`}
+${pz?'':`<div class="acts"><button onclick="ask(this)">${ico('M5 21V4h13l-3 4 3 4H5')}<span>Resign</span></button><button onclick="${on?"send({t:'offer'});say('Draw offered')":'offer()'}">${ico('M5 9h14M5 15h14')}<span>Draw</span></button><button id="cb" onclick="panel()">${ico('M4 5h16v11H9l-5 4z')}<span>Chat</span></button><button onclick="${on?'voice()':"note('Voice chat works in online matches.')"}">${ico('M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3')}<span>Voice</span></button>${u.user.toLowerCase()=='jerron tho'?`<button onclick="cheat()">${ico('M13 2L4 14h7l-1 8 9-12h-7z')}<span>Cheat</span></button>`:''}</div>`}
 <div id="chatbox" hidden><div id="log"></div><input id="msg" placeholder="Message" maxlength="200" onkeydown="if(event.key=='Enter')chat()"><button onclick="chat()">Send</button></div>
-<div class="acts">${u.user.toLowerCase()=='jerron tho'&&!pz?'<button onclick="cheat()">Smart cheat</button>':''}<button id="leave" onclick="G=null;go('Play')">Leave</button></div></div>`);
-$('#nav').innerHTML='';draw();log();tick()}
+<div class="acts end"><button id="leave" onclick="G=null;go('Play')">Leave</button></div></div>`);
+$('#nav').innerHTML='';document.body.classList.add('play');draw();log();tick()}
 const note=t=>{G.note=t;draw()},panel=()=>{if(G.mode!='online')return note('Chat works in online matches.');$('#chatbox').hidden^=1;$('#cb').classList.remove('new');log()};
 function ask(b){if(b.dataset.sure)return resign();b.dataset.sure=1;b.lastChild.textContent='Tap again';setTimeout(()=>{delete b.dataset.sure;b.lastChild.textContent='Resign'},2500)}
 const flip=i=>G.color=='b'?63-i:i;
@@ -104,7 +112,7 @@ function cheat(){G.cheat=!G.cheat;if(G.mode=='online')send({t:'assist',on:G.chea
 const u0=()=>U().tour;
 function end(res,why){const g=G;if(!g||g.over)return;g.over=why+(res=='d'?'':', '+(res=='w'?'White':'Black')+' wins');
 if(g.mode!='local'){const u=U(),sc=res=='d'?.5:res==g.color?1:0,d=Math.round(32*(sc-1/(1+10**((g.opp.elo-u.elo)/400))));u.elo+=d;u[sc==1?'w':sc?'d':'l']++;u.hist.unshift(`${new Date().toLocaleDateString()} vs ${g.opp.name}: ${g.over} (${d>=0?'+':''}${d})`);u.hist.length=Math.min(u.hist.length,30);if(Object.keys(g.seen).length>=10)u.c=(u.c||0)+(sc==1?50:sc?25:10);save();g.over+=`. Elo ${d>=0?'+':''}${d}`}
-if(g.tour){const t=u0();t.r++;t.me+=res=='d'?.5:res==g.color?1:0;if(res!=g.color)t.p[g.lvl]+=res=='d'?.5:1;save()}sfx(res==g.color?660:220,.6);draw()}
+if(g.tour){const t=u0();t.r++;t.me+=res=='d'?.5:res==g.color?1:0;if(res!=g.color)t.p[g.lvl]+=res=='d'?.5:1;save()}if(res==g.color&&g.mode!='local'){party();banner('You win!',1800)}sfx(res==g.color?660:220,.6);draw()}
 function offer(){if(G.mode=='local'||(G.s.t==G.color&&G.seen&&Object.keys(G.seen).length>30&&evl(G.s)>=0))return end('d','Draw agreed');G.note='The bot declines the draw.';draw()}
 function resign(){if(G.over)return;const c=G.mode=='local'?G.s.t:G.color;if(G.mode=='online')send({t:'resign'});end(other(c),'Resignation')}
 /* online: peer to peer, codes swapped by hand */
@@ -132,7 +140,7 @@ async function accept(){try{await pc.setRemoteDescription(read())}catch(e){$('#e
 function list(k){const L=k=='p'?PUZ:LES,u=U();view(`<h2>${k=='p'?'Puzzles':'Lessons'}</h2>`+L.map((x,i)=>`<div class="card">${x[0]} ${(u[k]||[]).includes(i)?'(solved)':''}<br><button onclick="learn('${k}',${i})">Start</button></div>`).join(''))}
 function learn(k,i){const x=(k=='p'?PUZ:LES)[i];G={id:++gid,mode:'puzzle',k,i,color:'w',s:fen(x[2]),sol:x[3],sel:-1,over:'',seen:{},arrows:[],note:x[1],chat:[],opp:{name:x[0],elo:''},clk:{},tc:[0,0]};show()}
 function answer(m){if(!solves(G.s,m,G.sol)){G.sel=-1;G.note='Not that one. Try again.';sfx(150);return draw()}
-G.s=apply(G.s,m);G.sel=-1;G.arrows=[[m[0],m[1],'#3b3']];G.over='Solved';G.note='';const u=U();if(!(u[G.k]||[]).includes(G.i))u.c=(u.c||0)+20;u[G.k]=[...new Set([...(u[G.k]||[]),G.i])];save();sfx(660,.4);draw();banner('Solved',900)}
+G.s=apply(G.s,m);G.sel=-1;G.arrows=[[m[0],m[1],'#3b3']];G.over='Solved';G.note='';const u=U();if(!(u[G.k]||[]).includes(G.i))u.c=(u.c||0)+20;u[G.k]=[...new Set([...(u[G.k]||[]),G.i])];save();party();sfx(660,.4);draw();banner('Solved',900)}
 /* clocks */
 let TC='10+0';
 const tcPick=()=>`<select onchange="TC=this.value">${['0+0','1+0','3+2','5+0','10+0','15+10'].map(t=>`<option value="${t}"${t==TC?' selected':''}>${t=='0+0'?'No clock':t.replace('+',' min + ')+' s'}</option>`).join('')}</select>`;
