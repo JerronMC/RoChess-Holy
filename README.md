@@ -1,4 +1,4 @@
-# RoChess 3.0 · Holy
+# RoChess 4.0 · Holy
 Contributors: Jerron, Claude
 
 **Notice:** not Chess.com, and not affiliated with or endorsed by Chess.com.
@@ -16,6 +16,13 @@ Settings > Pages > deploy from branch `main`, root.
 - Online play is peer to peer: players swap codes. A public STUN server helps them connect; some mobile networks may still block it.
 - Smart cheat is for the username `Jerron Tho`. Online opponents see that assist is on. Local accounts are not secure identity.
 - Debug APK: a new build may require uninstalling the old one, which erases saved data.
+
+## 4.0 changes
+- New UI, animations, chess pieces and shop (12 new items)
+- 5 new game modes, evaluation bar, Change Log tab
+- Admin panel redesign with code creator (reward, uses, expiry)
+- Cheat menu: Auto Play, Instant Checkmate, 7 auto-played gambits (offline games)
+- Fixed: admin panel could not be opened during a bot game
 
 ## 3.0 changes
 - New UI, loading screen and game style; board coordinates (a-h, 1-8)
