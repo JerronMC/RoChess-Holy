@@ -1,5 +1,5 @@
 /* Cloud sync: paste your Supabase Project URL and anon public key here */
-const SB_URL='https://glqdibhzvfgbykjzkasy.supabase.com',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdscWRpYmh6dmZnYnlranprYXN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MjM1NDcsImV4cCI6MjExMzI5OTU0N30.7FcIY_VzUlt5GVggqODq0rafKcvy7kfEhHcnnpiYCcc';
+const SB_URL='https://glqdibhzvfgbykjzkasy.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdscWRpYmh6dmZnYnlranprYXN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MjM1NDcsImV4cCI6MjExMzI5OTU0N30.7FcIY_VzUlt5GVggqODq0rafKcvy7kfEhHcnnpiYCcc';
 const CLOUD=/^https:\/\/[a-z0-9-]+\.supabase\.co/.test(SB_URL)&&SB_KEY.length>40;
 const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}};
@@ -396,6 +396,7 @@ if(!r.ok){const m=String(j.msg||j.error_description||j.message||j.error||'');
 if(/already|registered/i.test(m))return{err:'That username is taken.',code:'taken'};
 if(/invalid|credentials/i.test(m))return{err:'Wrong username or password.',code:'invalid'};
 if(/confirm/i.test(m))return{err:CONF,code:'conf'};
+if(/rate.?limit/i.test(m))return{err:'Supabase email rate limit reached. Wait before retrying, verify email confirmation is off, or configure custom SMTP in Supabase.',code:'rate'};
 if(/password/i.test(m))return{err:'Password must be at least 6 characters.',code:'pw'};
 return{err:m||'Could not connect.',code:'x'}}
 if(!j.access_token)return{err:CONF,code:'conf'};

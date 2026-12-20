@@ -8,10 +8,12 @@ Contributors: Jerron, Claude
 2. SQL Editor: paste and run `supabase.sql`.
 3. Authentication > Providers > Email: turn **Confirm email** OFF.
 4. Project Settings > API: copy the Project URL and the anon public key.
-5. Open `app.js`, replace `PASTE_PROJECT_URL` and `PASTE_ANON_KEY` on the first lines.
+5. Confirm the Supabase Project URL and anon public key at the top of `app.js` match Project Settings > API. Supabase project URLs use the `https://<project-ref>.supabase.co` format.
 6. **Sign up as `Jerron` first.** The owner/admin account is the username `Jerron`, and whoever registers it first owns it.
 
 Without these two values the game still works, but accounts stay on each device.
+
+If sign-up shows **Email rate limit exceeded**, wait for the limit to reset and check that email confirmation is off. Supabase's default email service is rate-limited; configure a custom SMTP provider in the project's Authentication settings if you need reliable email delivery. The app cannot bypass Supabase's auth limits.
 
 ## Get the APK
 1. Create a GitHub repo and upload these files, keeping `.github/workflows/build-apk.yml`.
