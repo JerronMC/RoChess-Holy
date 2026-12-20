@@ -1,7 +1,17 @@
-# RoChess 4.0 · Holy
+# RoChess 5.0 · Holy
 Contributors: Jerron, Claude
 
 **Notice:** not Chess.com, and not affiliated with or endorsed by Chess.com.
+
+## Set up cloud accounts (once)
+1. Create a free project at supabase.com.
+2. SQL Editor: paste and run `supabase.sql`.
+3. Authentication > Providers > Email: turn **Confirm email** OFF.
+4. Project Settings > API: copy the Project URL and the anon public key.
+5. Open `app.js`, replace `PASTE_PROJECT_URL` and `PASTE_ANON_KEY` on the first lines.
+6. **Sign up as `Jerron` first.** The owner/admin account is the username `Jerron`, and whoever registers it first owns it.
+
+Without these two values the game still works, but accounts stay on each device.
 
 ## Get the APK
 1. Create a GitHub repo and upload these files, keeping `.github/workflows/build-apk.yml`.
@@ -9,27 +19,24 @@ Contributors: Jerron, Claude
 3. Download the `RoChess-apk` artifact, unzip, install.
 
 ## Website
-Settings > Pages > deploy from branch `main`, root.
+Settings > Pages > deploy from branch `main`, root. Use the same `app.js` so the site and the app share accounts.
 
 ## Limits
-- Accounts, Elo and leaderboard are saved per device. No cross-device sync.
-- Online play is peer to peer: players swap codes. A public STUN server helps them connect; some mobile networks may still block it.
-- Smart cheat is for the username `Jerron Tho`. Online opponents see that assist is on. Local accounts are not secure identity.
-- Debug APK: a new build may require uninstalling the old one, which erases saved data.
+- Online play is peer to peer: players swap codes. Some mobile networks may block it.
+- Passwords are handled by Supabase Auth. Smart assist is for the username `Jerron`.
+- Debug APK: a new build may need the old one uninstalled first. Your account now lives in the cloud, so log in again afterwards.
 
-## 4.0 changes
-- New UI, animations, chess pieces and shop (12 new items)
-- 5 new game modes, evaluation bar, Change Log tab
-- Admin panel redesign with code creator (reward, uses, expiry)
-- Cheat menu: Auto Play, Instant Checkmate, 7 auto-played gambits (offline games)
-- Fixed: admin panel could not be opened during a bot game
+## 5.0 changes
+- Sign up or log in only. Progress saves to the cloud and is shared by the website and the app
+- New logo and icon, Chess.com-style UI, smoother animations
+- Bot thinking runs in a background worker, so moves no longer lag
+- 3D-shaded pieces and new styles: Realistic, Cartoon, Simple, Glass, Retro
+- Shop as a list with more boards, colors and styles
+- Famous players with chat, smarter bots, real wood-tap sounds
+- Resign animation, edit account and avatar in Settings, Liquid Glass (beta)
+- Assist menu works on the current game; Fool's Mate and Scholar's Mate added
+- More lessons, puzzles and guide topics, bigger admin panel
+- Fixed sideways scrolling and the oversized background
 
-## 3.0 changes
-- New UI, loading screen and game style; board coordinates (a-h, 1-8)
-- Checkmate, resignation, stalemate, draw and time-out animations
-- New piece set, 14 new shop items (boards, piece colors, piece styles), redeem codes
-- Settings tab; Admin panel (Jerron Tho only, 60+ tools)
-- Backup is now called Save / Load save
-- Fixed: solving lessons overwrote your loss count
-- Drag to move: hold a piece, drag to a legal square (toggle in Settings)
-- Legend Clash 2v2: team up with a legend, moves alternate between teammates
+## Older versions
+See the Change log tab in the app.

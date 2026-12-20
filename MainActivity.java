@@ -8,7 +8,7 @@ public class MainActivity extends Activity {
   @Override protected void onCreate(Bundle s){
     super.onCreate(s);
     WebView w=new WebView(this);setContentView(w);
-    w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.getSettings().setMediaPlaybackRequiresUserGesture(false);
+    w.setOverScrollMode(2);w.setLayerType(android.view.View.LAYER_TYPE_HARDWARE,null);w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.getSettings().setMediaPlaybackRequiresUserGesture(false);
     w.setWebChromeClient(new WebChromeClient(){@Override public void onPermissionRequest(PermissionRequest r){r.grant(r.getResources());}});
     if(checkSelfPermission("android.permission.RECORD_AUDIO")!=0)requestPermissions(new String[]{"android.permission.RECORD_AUDIO"},1);
     String html=read("index.html").replace("<script src=\"app.js\"></script>","<script>"+read("app.js")+"</script>");
