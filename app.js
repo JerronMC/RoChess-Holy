@@ -1,5 +1,5 @@
 /* Cloud sync: paste your Supabase Project URL and anon public key here */
-const SB_URL='PASTE_PROJECT_URL',SB_KEY='PASTE_ANON_KEY';
+const SB_URL='https://glqdibhzvfgbykjzkasy.supabase.com',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdscWRpYmh6dmZnYnlranprYXN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MjM1NDcsImV4cCI6MjExMzI5OTU0N30.7FcIY_VzUlt5GVggqODq0rafKcvy7kfEhHcnnpiYCcc';
 const CLOUD=/^https:\/\/[a-z0-9-]+\.supabase\.co/.test(SB_URL)&&SB_KEY.length>40;
 const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}};
