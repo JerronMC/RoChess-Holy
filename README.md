@@ -13,6 +13,8 @@ Contributors: Jerron, Claude
 
 Without these two values the game still works, but accounts stay on each device.
 
+If sign-up shows **Email rate limit exceeded**, wait for the limit to reset and check that email confirmation is off. Supabase's default email service is rate-limited; configure a custom SMTP provider in the project's Authentication settings if you need reliable email delivery. The app cannot bypass Supabase's auth limits.
+
 ## Get the APK
 1. Create a GitHub repo and upload these files, keeping `.github/workflows/build-apk.yml`.
 2. Actions tab > Build APK > Run workflow.

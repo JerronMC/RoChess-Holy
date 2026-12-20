@@ -396,6 +396,7 @@ if(!r.ok){const m=String(j.msg||j.error_description||j.message||j.error||'');
 if(/already|registered/i.test(m))return{err:'That username is taken.',code:'taken'};
 if(/invalid|credentials/i.test(m))return{err:'Wrong username or password.',code:'invalid'};
 if(/confirm/i.test(m))return{err:CONF,code:'conf'};
+if(/rate.?limit/i.test(m))return{err:'Supabase email rate limit reached. Wait before retrying, verify email confirmation is off, or configure custom SMTP in Supabase.',code:'rate'};
 if(/password/i.test(m))return{err:'Password must be at least 6 characters.',code:'pw'};
 return{err:m||'Could not connect.',code:'x'}}
 if(!j.access_token)return{err:CONF,code:'conf'};
